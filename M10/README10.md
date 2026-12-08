@@ -1,9 +1,5 @@
 M10: Vibe-Coded Prototype Demo and Prompt Log
-
-Owner: Grant Hall, AI Prototype Lead | Deck slide 10
-
 We built a working customer support app for WOC by prompting an AI coding assistant, without writing code by hand. Customers get instant answers from WOC's policy sheet, complex cases go to staff with full context, and a Staff Inbox works as the CRM view.
-
 Live prototype: https://hallg12.github.io/Group-6-AI-Project/
 Source code: index.html at the top level of this repository (one self-contained file).
 

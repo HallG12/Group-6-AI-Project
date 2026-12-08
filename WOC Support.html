@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOC Support</title>
+<meta name="claude:search" content="A customer support web app for an outdoor gear retailer, with an AI chat assistant and a staff inbox. Customers pick a store, ask about rentals, late fees, repairs, guided trips and hours, and get handed to a human through a ticket form when needed. Staff see a ticket table with summaries, transcripts, status and stats. Minimal editorial design on off-white with a thin blueprint-style ink frame and a heavy serif masthead, like a printed report or museum placard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, confident, architectural; a printed report or museum placard.
+   IDEA: a blueprint sheet: one ink frame, labels breaking the line, crosshair ticks.
+   PICTURE: the working chat itself, under a huge WOC masthead that compacts once a chat starts.
+   COLOUR and TYPE: off-white #EFEDE9, ink #1B2F29, clay #A8532E only for handoff border and High tags; Merriweather 900 + Lato 300/400.
+   LAYOUT: framed sheet; chat + spec-sheet rail (stacks on phones); inbox = stat figures, ruled table, detail sheet. */
+:root{color-scheme:light;--bg:#EFEDE9;--ink:#1B2F29;--ink2:rgb(27 47 41/.7);--rule:rgb(27 47 41/.18);--surf:#F7F6F3;--clay:#A8532E;
+--serif:Merriweather,Georgia,"Times New Roman",serif;--sans:Lato,system-ui,-apple-system,"Segoe UI",sans-serif;--inset:32px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:40px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:900;margin:0;line-height:1.05;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lbl{font:400 13px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:1px solid var(--ink);border-radius:2px;background:none;font:400 14px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .15s,color .15s}
+.btn:hover,.btn.fill{background:var(--ink);color:var(--surf)}.btn.fill:hover{background:var(--bg);color:var(--ink)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){:root{--inset:12px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font:400 12px/1.9 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.frame{position:relative;margin:var(--inset);border:2px solid var(--ink);min-height:calc(100dvh - var(--inset)*2);padding:clamp(28px,4.5vw,64px) clamp(16px,4.5vw,64px) clamp(36px,5vw,72px)}
+.flabel{position:absolute;background:var(--bg);padding:0 14px;font:300 clamp(17px,2vw,22px)/1 var(--sans);letter-spacing:.04em;color:var(--ink);white-space:nowrap}
+.fl-tl{top:0;left:clamp(16px,3vw,40px);transform:translateY(-55%)}
+.fl-br{bottom:0;right:clamp(16px,3vw,40px);transform:translateY(55%)}
+.tick{position:absolute;background:var(--ink)}
+.tk-t,.tk-b{left:50%;width:2px;height:16px;margin-left:-1px}.tk-t{top:0}.tk-b{bottom:0}
+.tk-l,.tk-r{top:50%;height:2px;width:16px;margin-top:-1px}.tk-l{left:0}.tk-r{right:0}
+.wrap{max-width:1240px;margin:0 auto}
+.mast{padding-bottom:clamp(20px,3vw,36px);border-bottom:1px solid var(--ink);margin-bottom:22px;transition:padding .18s}
+.mast h1{font-size:clamp(84px,15vw,184px);line-height:.82;letter-spacing:-.035em}
+.mast .sub{display:block;font-family:var(--serif);font-weight:900;font-size:clamp(24px,4vw,46px);line-height:1.05;letter-spacing:-.015em;margin:.25em 0 0 clamp(36px,9vw,150px)}
+.mast p{margin:clamp(14px,2vw,22px) 0 0 clamp(36px,9vw,150px);font:300 clamp(17px,1.8vw,21px)/1.4 var(--sans);letter-spacing:.02em}
+.compact .mast{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:14px;animation:in .18s ease}
+.compact .mast h1{font-size:44px;line-height:1}
+.compact .mast .sub{font-size:20px;margin:0}
+.compact .mast p{margin:0 0 0 auto;font-size:16px;color:var(--ink2)}
+.tabs{display:flex;gap:32px;margin-bottom:26px}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 0 8px;min-height:44px;font:400 14px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:10px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.count{font:700 13px var(--sans);letter-spacing:0;border:1px solid var(--ink);padding:0 7px;line-height:20px;border-radius:2px}
+.count:empty{display:none}
+</style>
+<div class="frame" id="frame">
+<span class="flabel fl-tl">WOC Support</span>
+<span class="flabel fl-br" id="frameStore">Downtown SLC</span>
+<i class="tick tk-t" aria-hidden="true"></i><i class="tick tk-b" aria-hidden="true"></i><i class="tick tk-l" aria-hidden="true"></i><i class="tick tk-r" aria-hidden="true"></i>
+<div class="wrap">
+<header class="mast">
+  <h1>WOC</h1>
+  <span class="sub">Customer Support</span>
+  <p>Gear up. Get answers.</p>
+</header>
+<div class="tabs" role="tablist" aria-label="App sections">
+  <button class="tab" role="tab" id="t-chat" aria-controls="chat" aria-selected="true">Customer Chat</button>
+  <button class="tab" role="tab" id="t-inbox" aria-controls="inbox" aria-selected="false" tabindex="-1">Staff Inbox <span class="count" id="inboxCount" aria-label="open tickets"></span></button>
+</div>
+
+<style>
+.chatgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;align-items:start}
+@media(max-width:920px){.chatgrid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--surf);border:1px solid var(--ink);border-radius:2px}
+.chat{display:flex;flex-direction:column;height:clamp(520px,74dvh,800px);overflow:hidden}
+.chead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--ink)}
+.sel{appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231B2F29' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--ink);border-radius:2px;min-height:44px;padding:0 36px 0 12px;font:400 16px var(--sans);cursor:pointer}
+.storestat{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink2)}
+.dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);flex:none;display:inline-block}.dot.on{background:var(--ink)}
+.chead .btn{margin-left:auto;min-height:40px;padding:0 14px;font-size:13px}
+.log{flex:1;overflow-y:auto;padding:22px 16px;display:flex;flex-direction:column;gap:18px}
+.msg{max-width:min(600px,92%);animation:in .18s ease both}
+.msg.user{margin-left:auto;text-align:right}
+.who{display:block;margin-bottom:6px}
+.bub{text-align:left;border:1px solid var(--ink);border-radius:2px;padding:12px 16px;background:var(--bg)}
+.user .bub{background:var(--ink);color:var(--surf)}
+.bub p{margin:0 0 8px}.bub p:last-child{margin:0}.bub ul{margin:4px 0 8px;padding-left:20px}
+.meta{display:flex;gap:6px;margin-top:6px}
+.fb{width:40px;height:36px;border:1px solid var(--rule);background:none;border-radius:2px;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s}
+.fb:hover{border-color:var(--ink)}.fb[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+.note{align-self:center;text-align:center;font-size:14px;color:var(--ink2);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:4px 14px}
+.safe{margin-top:10px!important;padding-top:10px;border-top:1px solid var(--rule)}
+.safe .lbl{color:var(--ink);margin-right:8px}
+.typing .bub{display:flex;gap:6px;padding:16px 18px;width:max-content}
+.typing i{width:6px;height:6px;background:var(--ink);animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.chips{display:flex;gap:8px;padding:12px 16px 0;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--rule)}
+.chips .btn{flex:none;min-height:42px;padding:0 14px;font-size:13px}
+.composer{display:flex;gap:10px;padding:12px 16px 16px}
+.composer input{flex:1;border:1px solid var(--ink);background:var(--bg);border-radius:2px;min-height:48px;padding:0 14px;font:400 16px var(--sans)}
+.composer input::placeholder{color:var(--ink2)}
+</style>
+<section id="chat" role="tabpanel" aria-labelledby="t-chat">
+<div class="chatgrid">
+  <div class="sheet chat">
+    <div class="chead">
+      <label for="store" class="lbl" style="color:var(--ink)">Your store</label>
+      <select id="store" class="sel"><option value="dt">Downtown SLC</option><option value="sandy">Sandy</option><option value="pc">Park City</option></select>
+      <span class="storestat" id="storeStat"></span>
+      <button class="btn" id="newChat" type="button">New chat</button>
+    </div>
+    <div class="log" id="log" role="log" aria-live="polite" aria-label="Chat conversation"></div>
+    <div class="chips" role="group" aria-label="Quick replies">
+      <button class="btn" data-q="What can I rent, and what does it cost?">Rentals</button>
+      <button class="btn" data-q="How do late fees work?">Late Fees</button>
+      <button class="btn" data-q="I want to check my repair status.">Repair Status</button>
+      <button class="btn" data-q="Tell me about guided trips.">Guided Trips</button>
+      <button class="btn" data-q="I'd like to plan a corporate event for my team.">Corporate Events</button>
+      <button class="btn" data-q="What are your hours and locations?">Hours and Locations</button>
+    </div>
+    <form class="composer" id="composer" autocomplete="off">
+      <label for="msg" class="sr">Message</label>
+      <input id="msg" placeholder="Ask a question, or enter a repair ticket like R-1003" maxlength="600">
+      <button class="btn fill" type="submit">Send</button>
+    </form>
+  </div>
+
+<style>
+.rail{display:flex;flex-direction:column;gap:22px}
+.rail .sheet{padding:18px 20px}
+.rail h2{font-size:22px;margin-bottom:12px}
+.hrs{list-style:none;margin:0;padding:0}
+.hrs li{padding:12px 0;border-top:1px solid var(--rule)}
+.hrs li:first-child{border-top:1px solid var(--ink)}
+.hrs b{display:flex;align-items:center;gap:8px;font:700 17px var(--serif)}
+.hrs li span.t{display:block;font-size:15px;color:var(--ink2);margin-top:2px}
+.hrs li.cur b::after{content:"Your store";margin-left:auto;font:400 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--ink);padding:1px 6px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:10px 0 10px 34px;border-top:1px solid var(--rule);position:relative;font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;font:900 18px var(--serif)}
+.fine{font-size:14px;color:var(--ink2);margin:10px 0 0}
+</style>
+  <aside class="rail" aria-label="Store information">
+    <div class="sheet"><h2>Stores and hours</h2><ul class="hrs" id="railHours"></ul></div>
+    <div class="sheet"><h2>How this works</h2>
+      <ol class="steps">
+        <li>The assistant answers routine questions instantly from WOC's policy sheet.</li>
+        <li>Refunds, fee waivers, damaged gear and anything off-sheet go to a team member.</li>
+        <li>Staff get your full conversation, so you never repeat yourself.</li>
+      </ol>
+      <p class="fine">Repair tickets and rental counts are sample data. Try R-1001 to R-1005.</p>
+    </div>
+  </aside>
+</div>
+</section>
+
+<style>
+.card{margin-top:12px;background:var(--surf);border:1px solid var(--ink);border-radius:2px;padding:14px 16px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.card-h b{font:900 18px var(--serif)}
+.price{font:900 22px var(--serif);white-space:nowrap}.price small{font:400 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-left:4px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.rows li:last-child{border-bottom:0}
+.rows .lbl{color:var(--ink)}.rows li.cur .lbl::after{content:" · yours";color:var(--ink2)}
+.rows .v{font:400 16px var(--serif);text-align:right;white-space:nowrap}
+.rows .v.dim{color:var(--ink2);font-style:italic}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0}
+dl.kv dt,dl.kv dd{padding:9px 0;border-bottom:1px solid var(--rule);margin:0}
+dl.kv dt{padding-right:18px}dl.kv dd{font:400 16px var(--serif);text-align:right}
+.track{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;padding:0;margin:14px 0 0}
+.track li{padding-top:8px;border-top:3px solid var(--rule)}.track li.on{border-color:var(--ink)}.track li.on .lbl{color:var(--ink)}
+.calc{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--ink);font:400 16px var(--serif)}
+.tag{display:inline-block;font:400 12px/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--ink);border-radius:2px;padding:1px 8px;white-space:nowrap}
+.tag.fill{background:var(--ink);color:var(--surf)}.tag.dim{border-style:dashed;color:var(--ink2)}
+.tag.high{background:var(--clay);border-color:var(--clay);color:#F7F6F3}
+.banner{align-self:stretch;max-width:640px;width:100%;margin:0 auto;border:1px solid var(--ink);border-left:4px solid var(--clay);background:var(--surf);padding:14px 18px;animation:in .18s ease both}
+.banner h3{font-size:20px}.banner p{margin:4px 0 0;font-size:15px;color:var(--ink2)}
+.hform{max-width:640px;width:100%;margin:0 auto;border:1px solid var(--ink);background:var(--surf);padding:18px;animation:in .18s ease both}
+.hform h3{font-size:20px;margin-bottom:4px}.hform>p{margin:0 0 14px;font-size:15px;color:var(--ink2)}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fld>label,.fld legend{padding:0}
+.fld input{border:1px solid var(--ink);background:var(--bg);border-radius:2px;min-height:46px;padding:0 12px;font:400 16px var(--sans)}
+.fld input[aria-invalid=true]{border-width:2px}
+.err{font-size:14px;font-weight:700}
+fieldset.fld{border:0;margin:0 0 14px;padding:0}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--ink);border-radius:2px;min-height:44px;padding:0 14px;cursor:pointer;font:400 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:background .15s,color .15s}
+.seg input{accent-color:var(--ink);width:16px;height:16px;margin:0}
+.seg label:has(input:checked){background:var(--ink);color:var(--surf)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+@media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.tid{font:900 30px var(--serif);letter-spacing:-.01em;margin:4px 0 6px}
+</style>
+
+<style>
+.ihead{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.ihead h2{font-size:clamp(30px,4vw,46px)}
+.ihead p{margin:8px 0 0;color:var(--ink2);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-bottom:30px}
+.stat{padding:18px 18px 16px;border-left:1px solid var(--rule)}.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font:900 clamp(34px,4.6vw,56px)/1 var(--serif);letter-spacing:-.02em;margin:10px 0 8px}
+.stat small{font-size:14px;color:var(--ink2)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0;padding-left:0}.stat:nth-child(n+3){border-top:1px solid var(--rule)}}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filters .btn{min-height:40px;padding:0 14px;font-size:13px}
+.filters .btn[aria-pressed=true]{background:var(--ink);color:var(--surf)}
+.tt{width:100%;border-collapse:collapse}
+.tt th{text-align:left;font:400 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);padding:10px 12px 10px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+.tt td{padding:12px 12px 12px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
+.tt tbody tr{cursor:pointer;transition:background .15s}
+.tt tbody tr:hover{background:var(--surf)}
+.tt tbody tr.on{background:var(--surf);box-shadow:inset 3px 0 0 var(--ink)}
+.tt tbody tr.on td:first-child{padding-left:10px}
+.tbtn{all:unset;cursor:pointer;font:900 16px var(--serif);white-space:nowrap}
+.tbtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.tt td.nm{font-weight:700}.tt td.tm{white-space:nowrap;color:var(--ink2);font-size:15px}
+.tt .sel{min-height:40px;font-size:15px;background-color:var(--surf)}
+.fresh{animation:in .18s ease}
+.empty{padding:36px 0;text-align:center;color:var(--ink2)}
+.detail{margin-top:30px;padding:clamp(18px,3vw,32px)}
+.dh{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end;padding-bottom:16px;border-bottom:1px solid var(--ink)}
+.dh h3{font-size:clamp(24px,3vw,34px)}.dh p{margin:6px 0 0;color:var(--ink2)}
+.dmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border-bottom:1px solid var(--rule)}
+.dmeta div{padding:14px 14px 14px 0}
+.dmeta b{display:block;font:400 16px var(--serif);margin-top:4px;overflow-wrap:anywhere}
+.dcols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;margin-top:22px}
+@media(max-width:860px){.dcols{grid-template-columns:minmax(0,1fr)}}
+.sum h4,.dcols h4{font-size:20px;margin-bottom:10px}
+.sum p{margin:0;font:400 17px/1.7 var(--serif)}
+.tx{list-style:none;margin:0;padding:0}
+.tx li{padding:12px 0;border-top:1px solid var(--rule)}
+.tx li:first-child{border-top:1px solid var(--ink)}
+.tx li.c{padding-left:14px;border-left:2px solid var(--ink)}
+.tx li.n{color:var(--ink2);font-style:italic;font-size:15px}
+.tx .who{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(var(--inset) + 20px);transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--surf);padding:12px 18px;border-radius:2px;font-size:15px;letter-spacing:.04em;transition:opacity .18s,transform .18s;z-index:9;max-width:calc(100vw - 40px)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{all:unset;cursor:pointer;margin-left:14px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid currentColor}
+</style>
+<section id="inbox" role="tabpanel" aria-labelledby="t-inbox" hidden>
+  <div class="ihead"><div><h2>Staff Inbox</h2><p>Every handoff arrives with an AI summary and the full chat. Sample tickets and baseline stats are loaded for the demo.</p></div></div>
+  <div class="stats" id="stats"></div>
+  <div class="filters" role="group" aria-label="Filter tickets">
+    <button class="btn" data-f="all" aria-pressed="true">All</button>
+    <button class="btn" data-f="open" aria-pressed="false">Open</button>
+    <button class="btn" data-f="high" aria-pressed="false">High priority</button>
+    <button class="btn" data-f="Resolved" aria-pressed="false">Resolved</button>
+  </div>
+  <table class="tt stack">
+    <thead><tr><th>Ticket</th><th>Customer</th><th>Store</th><th>Topic</th><th>Reason</th><th>Priority</th><th>Created</th><th>Status</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="sheet detail" id="detail" tabindex="-1"><div class="empty">Select a ticket to read the AI summary and full transcript.</div></div>
+</section>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const money=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2));
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})};
+const UP='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M7 10v11H3V10h4Zm0 0 4-8c1.7 0 3 1.3 3 3v4h6l-2 12H7"/></svg>';
+const DOWN=UP.replace('<svg','<svg style="transform:scaleY(-1)"');
+
+/* ---------- Policy sheet data ---------- */
+const STORES={dt:'Downtown SLC',sandy:'Sandy',pc:'Park City'};
+const isSki=d=>{const m=d.getMonth();return m>=10||m<=3};
+const hoursFor=(id,d=new Date())=>id==='pc'?(isSki(d)?[8,20]:[9,19]):(d.getDay()===0?[10,18]:[9,20]);
+const fh=h=>(h%12||12)+(h>=12?'pm':'am');
+const sched=id=>id==='pc'?'Daily 8am to 8pm in ski season (Nov to Apr), 9am to 7pm the rest of the year':'Mon to Sat 9am to 8pm, Sun 10am to 6pm';
+const isOpen=(id,d=new Date())=>{const[o,c]=hoursFor(id,d),h=d.getHours()+d.getMinutes()/60;return h>=o&&h<c};
+const todayTxt=id=>{const[o,c]=hoursFor(id);return fh(o)+' to '+fh(c)};
+const ITEMS=[
+ {id:'ski',name:'Ski or snowboard package',rate:45,re:/\b(skis?|snowboards?|snowboarding|skiing)\b/},
+ {id:'tent',name:'Camping tent',rate:25,re:/\btents?\b/},
+ {id:'pack',name:'Backpack',rate:15,re:/\b(back ?packs?|packs?)\b/},
+ {id:'shoe',name:'Climbing shoes',rate:12,re:/\b(climbing shoes?|shoes?)\b/},
+ {id:'sup',name:'Paddleboard',rate:40,re:/\b(paddle ?boards?|sups?|paddleboarding)\b/,season:true}];
+const supSeason=()=>{const m=new Date().getMonth();return m>=4&&m<=8};
+const AVAIL={ski:{dt:14,sandy:9,pc:22},tent:{dt:8,sandy:11,pc:5},pack:{dt:12,sandy:7,pc:3},shoe:{dt:10,sandy:0,pc:4},sup:{dt:6,sandy:5,pc:3}};
+const REPAIRS={
+ 'R-1001':{item:'Ski tune, Rossignol Experience 88',store:'dt',status:'Ready for Pickup'},
+ 'R-1002':{item:'Bike tune-up, Trek Marlin 7',store:'sandy',status:'In Progress',eta:4},
+ 'R-1003':{item:'Tent patch, 2-person backpacking tent',store:'pc',status:'Received',eta:9},
+ 'R-1004':{item:'Snowboard tune, Burton Custom',store:'pc',status:'In Progress',eta:2},
+ 'R-1005':{item:'Backpack strap repair, 50L pack',store:'dt',status:'Ready for Pickup'}};
+const REASONS={damaged:'Damaged or defective gear',upset:'Customer upset',refund:'Refund request',waiver:'Fee waiver request',latecancel:'Late trip cancellation',person:'Asked for a person',corporate:'Corporate event',notcovered:'Not covered by policy'};
+const LINES={damaged:"I'm sorry your gear isn't right. A team member will make it right.",upset:"I'm sorry this has been frustrating. Let's get you to a person who can fix it.",refund:'Refunds are handled by our staff.',waiver:'Fee waivers are handled by staff only.',latecancel:'Trip cancellations inside 48 hours go to our staff.',person:'Happy to get you to a person.',corporate:'Our events team plans team outings, gear clinics and private trips for groups of 10 or more.',notcovered:"That's not on my policy sheet, and I won't guess. A team member can answer it."};
+const TOPICS=[['Corporate Events',/corporate|team (outing|building|event)|company (event|outing)|group of \d+|offsite|work event/],['Late Fees',/\blate\b|overdue|\bfees?\b|waive/],['Repairs',/repair|\btun(e|ing)\b|patch|\bfix|r-?\s?\d{4}/],['Guided Trips',/trip|tour|guided|\bhikes?\b|lesson|class|backcountry|rock climb/],['Returns',/refund|return|exchange|receipt/],['Rentals',/rent|reserv|skis?\b|snowboard|tent|backpack|shoes?|paddle|binding/],['Hours and Locations',/hour|open|close|location|address|direction/]];
+const topicOf=t=>(TOPICS.find(([,r])=>r.test(t))||[])[0];
+
+/* ---------- State ---------- */
+const S={store:'dt',sessions:[],session:null,tickets:[],nextId:2041,base:{aiOnly:21,up:17,votes:20},filter:'all',sel:null};
+try{const s=localStorage.getItem('woc-store');if(STORES[s])S.store=s}catch(e){}
+const log=$('#log');
+
+/* ---------- Sample tickets ---------- */
+const ago=m=>new Date(Date.now()-m*60000);
+function sample(id,o,mins,msgs){const c=ago(mins);return{id,...o,created:c,transcript:msgs.map((m,i)=>({role:m[0],text:m[1],time:new Date(c.getTime()-(msgs.length-i)*70000)}))}}
+S.tickets=[
+ sample('WOC-2040',{name:'Priya Natarajan',email:'priya.n@example.com',phone:'(801) 555-0187',method:'Call',store:'sandy',topic:'Corporate Events',reasonKey:'corporate',priority:'Normal',status:'New',eta:'within 1 business day',
+  summary:'Priya wants to plan a team outing for about 25 people in February, ideally on a Friday. She is weighing a snowshoe day or a gear clinic. She prefers a call at (801) 555-0187, and the events team owes her a reply within 1 business day.'},1500,
+  [['user',"I'd like to plan a team outing for about 25 people in February."],['ai',"Our events team plans team outings, gear clinics and private trips for groups of 10 or more. I'm connecting you with them now. They reply within 1 business day."],['user',"Great. We're thinking a snowshoe day or a gear clinic, ideally a Friday."],['note','Handed off: Corporate event. Customer prefers Call.']]),
+ sample('WOC-2039',{name:'Jordan Ellis',email:'jordan.ellis@example.com',phone:'',method:'Email',store:'dt',topic:'Late Fees',reasonKey:'waiver',priority:'Normal',status:'In Progress',eta:'within 2 hours',
+  summary:'Jordan returned a rented tent to Downtown SLC one day late and was charged the $12.50 late fee (50 percent of the $25 daily rate). Jordan says the canyon road was closed for snow and is asking for a waiver. Reply by email at jordan.ellis@example.com.'},200,
+  [['user','How do late fees work?'],['ai','Rentals are due back by closing time on the return date. The late fee is 50 percent of the daily rate for each extra day.'],['user','I returned a tent one day late because the canyon road was closed for snow. Can you waive the $12.50 fee?'],['ai',"Fee waivers are handled by staff only. I'm connecting you with a WOC team member."],['note','Handed off: Fee waiver request. Customer prefers Email.']]),
+ sample('WOC-2038',{name:'Maya Chen',email:'maya.chen@example.com',phone:'(435) 555-0142',method:'Text',store:'pc',topic:'Rentals',reasonKey:'damaged',priority:'High',status:'New',eta:'within 2 hours',
+  summary:'Maya rented a snowboard package at Park City yesterday and reports the left binding cracked on her second run. She is on the mountain and wants a replacement for the rest of her rental. She prefers a text at (435) 555-0142 and was promised a reply within 2 hours.'},95,
+  [['user','Hi, I rented a snowboard package from Park City yesterday.'],['ai','Thanks for reaching out. What can I help with on your snowboard rental?'],['user',"The left binding cracked on my second run. I'm on the mountain now and need a replacement for the rest of my rental."],['ai',"I'm sorry your gear isn't right. A team member will make it right. Connecting you now."],['note','Handed off: Damaged or defective gear. Customer prefers Text.']])
+];
+
+/* ---------- Chat rendering ---------- */
+const scroll=()=>{log.scrollTop=log.scrollHeight};
+function record(role,text){const m={role,text,time:new Date()};S.session.msgs.push(m);return m}
+function addUser(text){
+ const m=record('user',text);
+ log.insertAdjacentHTML('beforeend',`<div class="msg user"><span class="who lbl">You · ${tm(m.time)}</span><div class="bub">${esc(text)}</div></div>`);scroll();
+}
+function ai(html,plain,{fb=true}={}){
+ const m=record('ai',plain||html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim());m.vote=0;
+ const i=S.session.msgs.length-1;
+ log.insertAdjacentHTML('beforeend',`<div class="msg"><span class="who lbl">WOC assistant · ${tm(m.time)}</span><div class="bub">${html}</div>${fb?`<div class="meta"><button class="fb" data-i="${i}" data-v="1" aria-pressed="false" aria-label="Helpful answer">${UP}</button><button class="fb" data-i="${i}" data-v="-1" aria-pressed="false" aria-label="Not helpful answer">${DOWN}</button></div>`:''}</div>`);
+ scroll();
+}
+function note(text){record('note',text);log.insertAdjacentHTML('beforeend',`<div class="note">${esc(text)}</div>`);scroll()}
+let typingEl=null;
+function typing(on){if(on){log.insertAdjacentHTML('beforeend','<div class="msg typing" aria-label="Assistant is typing"><span class="who lbl">WOC assistant</span><div class="bub"><i></i><i></i><i></i></div></div>');typingEl=log.lastElementChild;scroll()}else if(typingEl){typingEl.remove();typingEl=null}}
+
+function newSession(){
+ S.session={msgs:[],started:false,ticket:null,handoff:null,topic:null};S.sessions.push(S.session);log.innerHTML='';
+ document.body.classList.remove('compact');
+ ai(`<p>Hi, I'm WOC's AI assistant. I answer questions about rentals, late fees, repairs, guided trips, events and store hours, and I'll bring in a team member for anything else.</p><p class="safe"><span class="lbl">Safety</span>For your safety, never share card numbers or passwords in chat.</p>`,"Hi, I'm WOC's AI assistant. For your safety, never share card numbers or passwords in chat.",{fb:false});
+ renderStats();
+}
+
+/* ---------- Brain ---------- */
+function redact(t){let card=false;const out=t.replace(/\b(?:\d[ -]?){13,19}\b/g,()=>{card=true;return '[card number removed]'});return{text:out,card}}
+function etaFor(key){if(key==='corporate')return 'within 1 business day';if(isOpen(S.store))return 'within 2 hours';const[o]=hoursFor(S.store);return new Date().getHours()<o?'by 10am today':'by 10am tomorrow'}
+function detectHandoff(t,raw){
+ const letters=raw.replace(/[^a-z]/gi,'');
+ const f={
+  damaged:/(damag|defect|cracked|\btorn\b|ripped|leak|faulty|fell apart|snapped|doesn'?t work|not working|stopped working|(is|was|came|arrived|got) broken|broken (binding|zipper|pole|strap|ski|board|tent|edge|buckle))/.test(t),
+  upset:/(frustrat|angry|\bupset\b|ridiculous|unacceptable|terrible|awful|\bworst\b|furious|annoy|fed up|disappoint|horrible|\bscam\b|useless|!!)/.test(t)||(letters.length>12&&letters.replace(/[^A-Z]/g,'').length/letters.length>.7),
+  refund:/(refund|money back|charge ?back|reimburs)/.test(t),
+  waiver:/(waive|waiver|forgive|(remove|drop|take off|reverse) (the |my |that )?(late )?fee)/.test(t),
+  latecancel:/cancel/.test(t)&&/(tomorrow|today|tonight|in \d+ hours?|(less|under|within) (than )?48|last.minute|day before)/.test(t),
+  person:/(human|real person|\ba person\b|an agent|representative|speak (to|with)|talk (to|with) (a|an|someone|somebody|staff|your)|\bsomeone\b|staff member|manager|call me)/.test(t),
+  corporate:TOPICS[0][1].test(t)};
+ const key=['damaged','upset','refund','waiver','latecancel','person','corporate'].find(k=>f[k]);
+ return key?{key,priority:(f.damaged||f.upset)?'High':'Normal'}:null;
+}
+const priceQ=t=>/(price|cost|how much|\$|rate)/.test(t);
+
+function respond(red,raw){
+ const t=red.text.toLowerCase(),sess=S.session;
+ if(red.card)return ai("<p>Please don't share card numbers in chat. I've hidden it from this conversation. A team member can take payment details through a secure channel.</p>");
+ if(/\bpass(word|code)s?\b/.test(t))return ai("<p>Please never share passwords in chat. WOC staff will never ask for one. Is there something else I can help with?</p>");
+ if(sess.ticket)return ai(`<p>Thanks, I've added that to ticket <b>${sess.ticket.id}</b>. A team member will reach out ${sess.ticket.eta}.</p>`);
+ const h=detectHandoff(t,raw);
+ if(h){if(sess.handoff&&!sess.ticket)return ai("<p>I've noted that. Fill in the short form above and a team member will pick it up with this whole conversation.</p>");return handoff(h,t)}
+ const tk=t.match(/\br-?\s?(\d{4})\b/);
+ if(tk)return repairLookup('R-'+tk[1]);
+ if(/(repair status|status of my repair|check (on )?my repair|my repair|ticket number)/.test(t)){sess.topic='Repairs';return ai("<p>I can check that. What's your repair ticket number? It's on your receipt and looks like <b>R-1001</b>.</p>")}
+ if(/\b(late|overdue)\b|\bfees?\b/.test(t)&&!/\btrip/.test(t))return lateFees(t);
+ if(/(repair|\btun(e|ing|e-up)\b|patch|\bfix)/.test(t)){if(priceQ(t))return handoff({key:'notcovered',priority:'Normal'},t);return repairs()}
+ if(/(guided|\btrips?\b|\btours?\b|day hike|\bhikes?\b|lesson|class|backcountry|rock climb)/.test(t))return trips(t);
+ const items=ITEMS.filter(i=>i.re.test(t));
+ if(/\b(return|returns|returning|exchange)\b/.test(t)){
+  if(/rent/.test(t)||items.length){sess.topic='Rentals';const[,c]=hoursFor(S.store);return ai(`<p>Rentals are due back by closing time on your return date, and you can return them to any WOC store. ${STORES[S.store]} closes at ${fh(c)} today.</p>`)}
+  sess.topic='Returns';return ai("<p>Unused gear can be returned within 30 days with a receipt.</p><p>Refunds, damaged items and exceptions are handled by our staff. Just ask and I'll connect you.</p>");
+ }
+ if(/(rent|rental|reserv|availab|in stock)/.test(t)||items.length||/\bbook\b/.test(t))return rentals(t,items);
+ if(/(address|direction|phone|parking|street|map|zip)/.test(t))return handoff({key:'notcovered',priority:'Normal'},t);
+ if(/(hour|open|close|closing|when are you|location|stores?\b|where)/.test(t))return hours();
+ if(/^(hi|hello|hey|howdy|yo|good (morning|afternoon|evening))\b/.test(t))return ai('<p>Hi there. I can help with rentals, late fees, repair status, guided trips, corporate events and store hours. What do you need?</p>');
+ if(/(thank|thx|appreciate|that helps|perfect|great)/.test(t))return ai('<p>Glad I could help. Anything else before you head out?</p>');
+ return handoff({key:'notcovered',priority:'Normal'},t);
+}
+
+function rentals(t,items){
+ S.session.topic='Rentals';
+ if(!items.length){
+  return ai(`<p>All three stores rent the same gear. Daily rates:</p><div class="card"><ul class="rows">${ITEMS.map(i=>`<li><span class="lbl">${i.name}${i.season?' · May to Sep':''}</span><span class="v">${money(i.rate)} / day</span></li>`).join('')}</ul></div><p style="margin-top:12px">Rent 3 or more days and get 15 percent off. Reserve online or in store. You'll need a valid ID and a card on file, and you can return to any WOC store.</p><p>Name an item and I'll show availability at ${STORES[S.store]}.</p>`,'Listed daily rental rates for all items, the 3+ day discount, and ID and card requirements.');
+ }
+ const dm=t.match(/(\d+)\s*-?\s*days?/);const days=dm?+dm[1]:/\bweek\b/.test(t)?7:/weekend/.test(t)?2:0;
+ const cards=items.slice(0,2).map(it=>{
+  const off=it.season&&!supSeason();
+  const rows=Object.keys(STORES).map(s=>{const n=AVAIL[it.id][s];const v=off?'<span class="v dim">May to Sep only</span>':n===0?'<span class="v dim">None today</span>':n<=5?`<span class="v">Only ${n} left</span>`:`<span class="v">${n} available</span>`;return `<li class="${s===S.store?'cur':''}"><span class="lbl">${STORES[s]}</span>${v}</li>`}).join('');
+  let calc='';if(days>0&&!off){const full=it.rate*days,tot=days>=3?full*.85:full;calc=`<p class="calc">${days} day${days>1?'s':''}: ${days>=3?`<s>${money(full)}</s> <b>${money(tot)}</b> with 15 percent off`:`<b>${money(tot)}</b>`}</p>`}
+  return `<div class="card"><div class="card-h"><b>${it.name}</b><span class="price">${money(it.rate)}<small>per day</small></span></div><ul class="rows">${rows}</ul>${calc}<p class="fine">${off?'Paddleboard rentals run May to Sep only.':'3+ days: 15 percent off. Return to any WOC store.'} Counts are demo data.</p></div>`}).join('');
+ const plain=items.slice(0,2).map(i=>`[Availability card: ${i.name}, ${money(i.rate)}/day]`).join(' ');
+ ai(`<p>Here's today's availability. Reserve online or in store with a valid ID and a card on file.</p>${cards}`,'Shared rental availability and daily rates. '+plain+(days?` Quoted ${days} days.`:''));
+}
+function lateFees(t){
+ S.session.topic='Late Fees';
+ const it=ITEMS.find(i=>i.re.test(t));
+ const body=it?`<div class="card"><ul class="rows"><li><span class="lbl">${it.name} · ${money(it.rate)}/day</span><span class="v">${money(it.rate/2)} per extra day</span></li></ul></div>`:`<div class="card"><ul class="rows">${ITEMS.map(i=>`<li><span class="lbl">${i.name}</span><span class="v">${money(i.rate/2)} / extra day</span></li>`).join('')}</ul></div>`;
+ ai(`<p>Rentals are due back by closing time on the return date. The late fee is 50 percent of the daily rate for each extra day.</p>${body}<p style="margin-top:12px">Need a fee waived? Staff handle waivers. Just ask and I'll connect you.</p>`);
+}
+function repairs(){S.session.topic='Repairs';ai(`<p>Our shops handle ski and snowboard tuning, bike tune-ups, and tent and gear patching.</p><p>Standard turnaround is 3 to 5 business days, or 7 to 10 days in peak season (Dec to Feb). We'll text you when it's ready.</p><p>Have a ticket number? Send it and I'll check the status.</p>`)}
+function repairLookup(id){
+ S.session.topic='Repairs';const r=REPAIRS[id];
+ if(!r)return ai(`<p>I couldn't find <b>${id}</b>. Ticket numbers are on your receipt and look like R-1001. Double-check it, or ask for a person and I'll connect you.</p>`);
+ const step=['Received','In Progress','Ready for Pickup'].indexOf(r.status);
+ const pick=step===2?'Ready now':addDays(r.eta);
+ ai(`<p>Here's the latest on your repair.</p><div class="card"><div class="card-h"><b>${id}</b><span class="tag ${step===2?'fill':''}">${r.status}</span></div><dl class="kv"><dt class="lbl">Item</dt><dd>${r.item}</dd><dt class="lbl">Store</dt><dd>${STORES[r.store]}</dd><dt class="lbl">Est. pickup</dt><dd>${pick}</dd></dl><ol class="track">${['Received','In progress','Ready'].map((s,i)=>`<li class="${i<=step?'on':''}"><span class="lbl">${s}</span></li>`).join('')}</ol><p class="fine">${step===2?`Pick up at ${STORES[r.store]} during store hours.`:"We'll text you when it's ready."}</p></div>`,`Repair status card: ${id}, ${r.item}, ${STORES[r.store]}, ${r.status}, est. pickup ${pick}.`);
+}
+function trips(t){
+ S.session.topic='Guided Trips';
+ if(priceQ(t))return handoff({key:'notcovered',priority:'Normal'},t);
+ if(/cancel/.test(t))return ai("<p>Cancellation is free up to 48 hours before your trip. If you're inside 48 hours, tell me and I'll connect you with our staff.</p>");
+ ai("<p>We run four guided trips: day hikes, intro rock climbing, backcountry ski basics and paddleboard tours.</p><p>Book online or in store at least 48 hours ahead. Cancellation is free up to 48 hours before. Later cancellations go to our staff.</p>");
+}
+function hours(){
+ S.session.topic='Hours and Locations';
+ const rows=Object.keys(STORES).map(s=>`<li class="${s===S.store?'cur':''}" style="flex-wrap:wrap"><span style="flex:1 1 220px"><span class="lbl">${STORES[s]}</span><span style="display:block;font:400 15px var(--serif);margin-top:2px">${sched(s)}</span></span><span class="tag ${isOpen(s)?'fill':'dim'}">${isOpen(s)?'Open now':'Closed'}</span></li>`).join('');
+ ai(`<p>${STORES[S.store]} is open ${todayTxt(S.store)} today.</p><div class="card"><ul class="rows">${rows}</ul></div>`,`${STORES[S.store]} hours today ${todayTxt(S.store)}. Shared hours for all three stores.`);
+}
+
+/* ---------- Handoff ---------- */
+function handoff(h,t){
+ const sess=S.session;
+ const topic=h.key==='corporate'?'Corporate Events':topicOf(t)||sess.topic||'General';
+ sess.handoff={...h,topic,trigger:t};
+ const eta=etaFor(h.key);
+ ai(`<p>${LINES[h.key]} I'm connecting you with a WOC team member.</p>`);
+ log.insertAdjacentHTML('beforeend',`<div class="banner" role="alert"><h3>Connecting you with a WOC team member.</h3><p>Expected response ${eta}${h.key==='corporate'?' from our events team':''}.</p></div>
+ <form class="hform" id="hform" novalidate>
+  <h3>How should we reach you?</h3><p>Your full chat goes with your ticket, so you won't repeat yourself.</p>
+  <div class="grid2">
+   <div class="fld"><label for="hName" class="lbl" style="color:var(--ink)">Name</label><input id="hName" autocomplete="name" required><span class="err" id="eName"></span></div>
+   <div class="fld"><label for="hEmail" class="lbl" style="color:var(--ink)">Email</label><input id="hEmail" type="email" autocomplete="email" required><span class="err" id="eEmail"></span></div>
+  </div>
+  <fieldset class="fld"><legend class="lbl" style="color:var(--ink);margin-bottom:6px">Preferred contact</legend><div class="seg">
+   <label><input type="radio" name="hm" value="Text" checked>Text</label><label><input type="radio" name="hm" value="Email">Email</label><label><input type="radio" name="hm" value="Call">Call</label></div></fieldset>
+  <div class="fld" id="phoneFld"><label for="hPhone" class="lbl" style="color:var(--ink)">Mobile number</label><input id="hPhone" type="tel" autocomplete="tel"><span class="err" id="ePhone"></span></div>
+  <button class="btn fill" type="submit" style="width:100%">Send to a team member</button>
+ </form>`);
+ scroll();
+ const f=$('#hform');
+ const hm=()=>f.querySelector('input[name=hm]:checked').value;
+ f.addEventListener('change',()=>{$('#phoneFld').hidden=hm()==='Email'});
+ f.addEventListener('submit',e=>{e.preventDefault();submitHandoff(f,hm())});
+ setTimeout(()=>$('#hName')&&$('#hName').focus({preventScroll:true}),250);
+}
+function submitHandoff(f,method){
+ const name=$('#hName').value.trim(),email=$('#hEmail').value.trim(),phone=$('#hPhone').value.trim();
+ const errs={eName:name?'':'Please add your name.',eEmail:/^\S+@\S+\.\S+$/.test(email)?'':'Please add a valid email.',ePhone:method==='Email'||/\d{7,}/.test(phone.replace(/\D/g,''))?'':'Please add a phone number.'};
+ for(const[k,v]of Object.entries(errs)){$('#'+k).textContent=v;$('#'+k).previousElementSibling.setAttribute('aria-invalid',v?'true':'false')}
+ const bad=Object.entries(errs).find(([,v])=>v);if(bad){$('#'+bad[0]).previousElementSibling.focus();return}
+ const sess=S.session,h=sess.handoff,eta=etaFor(h.key);
+ const id='WOC-'+S.nextId++;
+ const trig=sess.msgs.filter(m=>m.role==='user').pop()?.text||'';
+ const contact=method==='Email'?email:phone;
+ const reasonPhrase={damaged:'they reported damaged or defective gear',upset:'they sounded frustrated',refund:'they asked for a refund',waiver:'they asked for a fee waiver',latecancel:'they need to cancel a trip inside 48 hours',person:'they asked for a person',corporate:'corporate events always go to the events team',notcovered:'the question is not covered by the policy sheet'}[h.key];
+ const asked=sess.msgs.filter(m=>m.role==='user').length;
+ const summary=`${name} (${STORES[S.store]}) chatted with the AI assistant about ${h.topic.toLowerCase()} over ${asked} message${asked>1?'s':''}, and it handed off because ${reasonPhrase}. Their key message: "${trig.length>140?trig.slice(0,137)+'...':trig}" They prefer ${method.toLowerCase()} at ${contact} and were promised a reply ${eta}.`;
+ note(`Handed off: ${REASONS[h.key]}. Customer prefers ${method}.`);
+ const tk={id,name,email,phone,method,store:S.store,topic:h.topic,reasonKey:h.key,priority:h.priority,status:'New',created:new Date(),eta,summary,transcript:sess.msgs,fresh:true};
+ S.tickets.unshift(tk);sess.ticket=tk;
+ f.outerHTML=`<div class="hform"><span class="lbl">Ticket created</span><div class="tid">${id}</div><p style="margin:0">Thanks, ${esc(name.split(' ')[0])}. A ${h.key==='corporate'?'member of our events team':'WOC team member'} will reach you by ${method.toLowerCase()} <b>${eta}</b>. They'll have this whole conversation, so you won't need to repeat yourself.</p></div>`;
+ ai(`<p>You're all set. Your ticket number is <b>${id}</b>. Expect a reply ${eta}. You can keep typing here and I'll add anything new to your ticket.</p>`);
+ renderInbox();renderStats();
+ toast(`${id} sent to Staff Inbox`,true);
+}
+
+/* ---------- Inbox ---------- */
+const stTag=s=>s==='New'?'fill':s==='In Progress'?'':'dim';
+const prTag=p=>p==='High'?'high':'';
+const when=d=>{const n=new Date();return (d.toDateString()===n.toDateString()?'Today ':d.toDateString()===new Date(n.getTime()-864e5).toDateString()?'Yesterday ':d.toLocaleDateString([],{month:'short',day:'numeric'})+' ')+tm(d)};
+const opts=t=>['New','In Progress','Resolved'].map(s=>`<option${s===t.status?' selected':''}>${s}</option>`).join('');
+function renderStats(){
+ const live=S.sessions.filter(s=>s.started).length;
+ const total=S.base.aiOnly+3+live;const handed=S.tickets.length;
+ const aiPct=Math.round((total-handed)/total*100);
+ const open=S.tickets.filter(t=>t.status!=='Resolved').length;
+ let up=S.base.up,votes=S.base.votes;S.sessions.forEach(s=>s.msgs.forEach(m=>{if(m.vote){votes++;if(m.vote>0)up++}}));
+ const upPct=Math.round(up/votes*100);
+ $('#stats').innerHTML=[['Total chats',total,`${live} live this session`],['Answered by AI',aiPct+'%',`${total-handed} of ${total} with no handoff`],['Open tickets',open,`${S.tickets.filter(t=>t.status!=='Resolved'&&t.priority==='High').length} high priority`],['Thumbs-up rate',upPct+'%',`${up} of ${votes} rated answers`]].map(([l,v,s])=>`<div class="stat"><span class="lbl">${l}</span><b>${v}</b><small>${s}</small></div>`).join('');
+ $('#inboxCount').textContent=open||'';
+}
+function renderInbox(){
+ const f=S.filter;
+ const list=[...S.tickets].sort((a,b)=>b.created-a.created).filter(t=>f==='all'||(f==='open'&&t.status!=='Resolved')||(f==='high'&&t.priority==='High')||t.status===f);
+ $('#tbody').innerHTML=list.length?list.map(t=>`<tr class="${t.id===S.sel?'on':''}${t.fresh?' fresh':''}" data-id="${t.id}">
+  <td><button class="tbtn" data-id="${t.id}" aria-label="Open ticket ${t.id} from ${esc(t.name)}">${t.id}</button></td>
+  <td class="nm">${esc(t.name)}</td><td>${STORES[t.store]}</td><td>${t.topic}</td><td>${REASONS[t.reasonKey]}</td>
+  <td><span class="tag ${prTag(t.priority)}">${t.priority}</span></td><td class="tm">${when(t.created)}</td>
+  <td><select class="sel st" data-id="${t.id}" aria-label="Status for ${t.id}">${opts(t)}</select></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No tickets match this filter.</td></tr>';
+ S.tickets.forEach(t=>t.fresh=false);
+}
+function renderDetail(){
+ const t=S.tickets.find(x=>x.id===S.sel);if(!t)return;
+ $('#detail').innerHTML=`<div class="dh"><div><span class="lbl">${t.id} · ${STORES[t.store]} · ${t.topic}</span><h3 style="margin-top:8px">${esc(t.name)}</h3><p>Created ${when(t.created)}</p></div>
+  <div style="display:flex;align-items:center;gap:10px"><label for="dst" class="lbl">Status</label><select class="sel st" id="dst" data-id="${t.id}">${opts(t)}</select></div></div>
+  <div class="dmeta"><div><span class="lbl">Handoff reason</span><b>${REASONS[t.reasonKey]}</b></div><div><span class="lbl">Priority</span><b><span class="tag ${prTag(t.priority)}">${t.priority}</span></b></div><div><span class="lbl">Prefers</span><b>${t.method}${t.method!=='Email'&&t.phone?' · '+esc(t.phone):''}</b></div><div><span class="lbl">Email</span><b>${esc(t.email)}</b></div><div><span class="lbl">Promised reply</span><b>${t.eta}</b></div></div>
+  <div class="dcols"><section class="sum" aria-label="AI summary"><h4>AI summary</h4><p>${esc(t.summary)}</p></section>
+  <section><h4>Full transcript</h4><ol class="tx">${t.transcript.map(m=>`<li class="${m.role==='user'?'c':m.role==='note'?'n':''}"><div class="who"><span class="lbl">${m.role==='user'?esc(t.name):m.role==='note'?'System':'WOC assistant'}</span><span class="lbl">${tm(m.time)}</span></div>${esc(m.text)}</li>`).join('')}</ol></section></div>`;
+}
+function openTicket(id){S.sel=id;renderInbox();renderDetail();$('#detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+function setStatus(id,v){const t=S.tickets.find(x=>x.id===id);if(!t)return;t.status=v;renderInbox();renderStats();if(S.sel===id)renderDetail();toast(`${id} marked ${v}`)}
+
+/* ---------- Store + rail ---------- */
+function renderStore(){
+ $('#store').value=S.store;$('#frameStore').textContent=STORES[S.store];
+ const o=isOpen(S.store);
+ $('#storeStat').innerHTML=`<span class="dot ${o?'on':''}" aria-hidden="true"></span>${o?'Open now':'Closed now'} · today ${todayTxt(S.store)}`;
+ $('#railHours').innerHTML=Object.keys(STORES).map(s=>`<li class="${s===S.store?'cur':''}"><b><span class="dot ${isOpen(s)?'on':''}" aria-hidden="true"></span>${STORES[s]}</b><span class="t">${sched(s)}</span><span class="t">${isOpen(s)?'Open now':'Closed now'}</span></li>`).join('');
+}
+
+/* ---------- Toast ---------- */
+let tt;function toast(msg,link){const el=$('#toast');el.innerHTML=esc(msg)+(link?'<button type="button" id="toastGo">View</button>':'');el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3800);if(link)$('#toastGo').onclick=()=>{show('inbox');openTicket(S.tickets[0].id);el.classList.remove('show')}}
+
+/* ---------- Tabs ---------- */
+function show(name){
+ const chat=name!=='inbox';
+ $('#t-chat').setAttribute('aria-selected',chat);$('#t-inbox').setAttribute('aria-selected',!chat);
+ $('#t-chat').tabIndex=chat?0:-1;$('#t-inbox').tabIndex=chat?-1:0;
+ $('#chat').hidden=!chat;$('#inbox').hidden=chat;
+ if(location.hash!=='#'+(chat?'chat':'inbox'))history.replaceState(null,'','#'+(chat?'chat':'inbox'));
+ if(chat)scroll();
+}
+
+/* ---------- Events ---------- */
+let busy=false;
+function send(text){
+ text=text.trim();if(!text||busy)return;
+ const sess=S.session;if(!sess.started){sess.started=true;document.body.classList.add('compact')}
+ const red=redact(text);addUser(red.text);renderStats();
+ busy=true;typing(true);
+ setTimeout(()=>{typing(false);busy=false;respond(red,text);renderStats()},550+Math.min(800,text.length*10));
+}
+$('#composer').addEventListener('submit',e=>{e.preventDefault();const i=$('#msg');send(i.value);i.value=''});
+document.querySelector('.chips').addEventListener('click',e=>{const b=e.target.closest('.btn');if(b)send(b.dataset.q)});
+log.addEventListener('click',e=>{
+ const b=e.target.closest('.fb');if(!b)return;
+ const m=S.session.msgs[+b.dataset.i],v=+b.dataset.v;m.vote=m.vote===v?0:v;
+ b.parentElement.querySelectorAll('.fb').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.v===m.vote)));
+ renderStats();
+});
+$('#store').addEventListener('change',e=>{S.store=e.target.value;try{localStorage.setItem('woc-store',S.store)}catch(_){}renderStore();note(`Now chatting with ${STORES[S.store]}. Hours and availability will match this store.`)});
+$('#newChat').addEventListener('click',()=>{newSession();$('#msg').focus()});
+$('#t-chat').onclick=()=>show('chat');$('#t-inbox').onclick=()=>show('inbox');
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const go=$('#t-chat').getAttribute('aria-selected')==='true'?'inbox':'chat';show(go);$('#t-'+go).focus()}});
+$('#tbody').addEventListener('click',e=>{if(e.target.closest('select'))return;const r=e.target.closest('tr[data-id]');if(r)openTicket(r.dataset.id)});
+document.addEventListener('change',e=>{if(e.target.classList.contains('st'))setStatus(e.target.dataset.id,e.target.value)});
+document.querySelectorAll('.filters .btn').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;document.querySelectorAll('.filters .btn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderInbox()});
+window.addEventListener('hashchange',()=>show(location.hash==='#inbox'?'inbox':'chat'));
+
+/* ---------- Init ---------- */
+renderStore();newSession();renderInbox();renderStats();
+show(location.hash==='#inbox'?'inbox':'chat');
+setInterval(renderStore,60000);
+}
+</script>
+</body>
+</html>

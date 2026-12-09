@@ -22,28 +22,18 @@ Team and Plan
 
 Grant Hall | AI Prototype Lead
 - Owns: M8, CRM and AI interaction test with failure cases and escalation rules. M10, vibe-coded prototype demo and prompt log.
-- Slides: 8 and 10
-- Points: 20
 
 Riley Groebs | Process and CRM Lead
-- Owns: M7, current-state process map. M3, future-state solution. M5, platform and CRM comparison. Also owns the repo and README.
-- Slides: 5, 6 and 7
-- Points: 15 + repo
-
+- Owns: M7, current-state process map. M3, future-state solution. M5, platform and CRM comparison. 
+  
 Ahrin Ju | Data Analyst
 - Owns: M2, Tableau dashboard, the insight for WOC managers and data limits.
-- Slides: 4
-- Points: 15
 
 Addisen Greenwood | Business Case Lead
 - Owns: M0 and M1, problem statement, stakeholders, business value and one-sentence recommendation. Also does the final deck edit.
-- Slides: 1, 2 and 3
-- Points: 15
 
 Madison Mourad | Governance and Rollout Lead
 - Owns: M9, risk register with 3+ risks and controls. M12, 30/60–90 day and 6–12 month roadmap with owners and metrics.
-- Slides: 9 and 11
-- Points: 15
 
 How the Deck Flows
 
